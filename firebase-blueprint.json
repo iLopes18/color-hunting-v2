@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "SpinRecord": {
+      "title": "SpinRecord",
+      "description": "A recorded spin of the color wheel by a participant or team.",
+      "type": "object",
+      "properties": {
+        "participantName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Name of the person or team that spun the wheel."
+        },
+        "color": {
+          "type": "string",
+          "enum": ["red", "green", "yellow", "brown", "white"],
+          "description": "The color slice landed on."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of when the spin occurred."
+        }
+      },
+      "required": ["participantName", "color", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/spins/{spinId}": {
+      "schema": {
+        "$ref": "#/entities/SpinRecord"
+      },
+      "description": "Spin results created by participants and managed via the URL-based admin view."
+    }
+  }
+}

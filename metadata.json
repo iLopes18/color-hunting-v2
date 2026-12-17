@@ -1,0 +1,6 @@
+{
+  "name": "Roda das Cores",
+  "description": "Roda das cores para equipas e participantes com registo automático dos resultados na área de administração.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

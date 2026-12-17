@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Validation Blueprint: SpinRecord
+    function isValidSpinRecord(data) {
+      return data.keys().hasAll(['participantName', 'color', 'createdAt'])
+        && data.keys().hasOnly(['participantName', 'color', 'createdAt'])
+        && data.participantName is string
+        && data.participantName.size() >= 1
+        && data.participantName.size() <= 80
+        && data.color is string
+        && data.color in ['red', 'green', 'yellow', 'brown', 'white']
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /spins/{spinId}
+    // Participants record spins; URL-based admin view lists and deletes records without login.
+    match /spins/{spinId} {
+      allow get: if isValidId(spinId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(spinId)
+        && isValidSpinRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(spinId);
+    }
+  }
+}
